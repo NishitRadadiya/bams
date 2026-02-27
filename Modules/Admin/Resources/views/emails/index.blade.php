@@ -1,0 +1,1 @@
+<p><?php echo $data['body'] ?></p>

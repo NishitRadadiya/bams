@@ -1,0 +1,41 @@
+{
+  "menu": [
+    {
+      "url": "admin/dashboard",
+      "name": "dashboard",
+      "icon": "home",
+      "slug": "home"
+    },
+    {
+      "name": "master",
+      "icon": "layout",
+      "dropdown": "1",
+      "slug": "",
+      "submenu": [
+        {
+            "url": "admin/users",
+            "name": "companay_user",
+            "slug": "user"
+        }
+      ]
+    },
+    {
+        "url": "admin/company",
+        "name": "companay",
+        "icon": "home",
+        "slug": "home"
+    },
+    {
+        "url": "admin/users",
+        "name": "companay_user",
+        "icon": "user",
+        "slug": "user"
+    },
+    {
+        "url": "admin/parameter",
+        "name": "parameter",
+        "icon": "user",
+        "slug": "user"
+    }
+  ]
+}

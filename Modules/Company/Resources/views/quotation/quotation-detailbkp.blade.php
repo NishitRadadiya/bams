@@ -1,0 +1,312 @@
+@extends('company::layouts/layout')
+@section('title', 'Requisition With Quotation Information')
+@section('content')
+<!-- /section starts -->
+<section class="vendor-section">
+	<div class="row">
+		<div class="col-md-12">
+			<div class="card">
+				<div class="card-header border-bottom">
+					<h4 class="card-title">{{ __('company::quotation.manage_quotation') }} - {{ $RequisitionData[0]['requisition_no'] }}</h4>
+				</div>
+				<div class="card-body my-2 py-50">
+					<form id="poForm" method="POST" class="form-validation" enctype="multipart/form-data">
+						@csrf
+						<input type="hidden" value="{{$company_id}}" id="company_id" name="company_id">  
+						<input type="hidden" value="{{$requisition_id}}" id="requisition_id" name="requisition_id">
+						<input type="hidden" value="{{$RequisitionData[0]["company_branch_id"]}}" id="branch_id" name="branch_id">
+						<div class="row">
+							<div class="col-md-6">
+								<fieldset class="fieldset-border">
+									<legend class="fieldset-legend bg-dark">{{ __('company::quotation.requisition_information') }}</legend>
+									<div class="row">
+										<div class="col-md-12">
+											<table class="table">
+											<tr>
+												<th>{{ __('company::quotation.requisition_title') }}</th>
+												<td>{{ $RequisitionData[0]['title'] }}</td>
+											</tr>
+											<tr>
+												<th>{{ __('company::quotation.requisition_no') }}</th>
+												<td>
+													<a title="View Requsition" class="text-primary" onclick="javascript:return modalForm(this);" data-url="{{ route('company.users.requsition.show',['requisition_id'=>encode($RequisitionData[0]['id'])]) }}" data-service-type="W" data-title="{{ __('company::requisition.requisition_no') }}# {{$RequisitionData[0]['requisition_no']}}"><b>{{ $RequisitionData[0]['requisition_no'] }}</b>
+													</a>
+												</td>
+											</tr>
+											</table>
+										</div>
+									</div>
+								</fieldset>
+							</div>
+							<div class="col-md-6">
+								<fieldset class="fieldset-border">
+									<legend class="fieldset-legend bg-dark">{{ __('company::quotation.branch_information') }}</legend>
+									<div class="row">
+										<div class="col-md-12">
+											<table class="table">
+												<tr>
+													<th>{{ __('company::quotation.branch_name') }}</th>
+													<td>{{ $RequisitionData[0]['company_branch_title'] }}</td>
+												</tr>
+												<tr>
+													<th>{{ __('company::quotation.branch_address') }}</th>
+													<td>{{ $RequisitionData[0]['company_branch_address'] }}</td>
+												</tr>
+											</table>
+										</div>
+									</div>
+								</fieldset>
+							</div>
+						</div>
+						<div class="row">
+							<fieldset class="fieldset-border">
+								<legend class="fieldset-legend bg-dark">{{ __('company::quotation.vendorwise_item_detail') }}</legend>
+								<div class="col-md-12 table-responsive" id="invoice">
+									<table id="itemRecord" class="table table-bordered m-0 p-0">
+										<div class="alert alert-danger d-none" role="alert" id="alert">
+											<div class="alert-body">
+											   <span id="item_id_msg"></span>
+											   <span id="item_msg"></span>
+											</div>
+										</div>										
+										<input type="hidden" id="ven_count" value="{{ count($RequisitionData[0]['VendorData']) }}">
+										@if(isset($RequisitionData[0]['VendorData']) && (!empty($RequisitionData[0]['VendorData'])))
+										<thead>
+											<?php
+												echo "<tr>";
+													echo "<th>Items</th>";
+													foreach ($RequisitionData[0]['VendorData'] as $VendorData) {
+														echo "<th>".$VendorData->vendor_name."</th>";
+													}
+												echo "</tr>";
+											?>
+										</thead>
+										<tbody>
+											<?php
+												$Items = $RequisitionData[0]['VendorData'][0]->ItemData;
+												foreach ($Items as $key=>$Item)
+												{
+													echo "<tr>";
+													echo "<td>".$Item->name."</td>";
+													foreach ($RequisitionData[0]['VendorData'] as $Vkey=> $VendorData) {
+														$ItemRate 		= isset($VendorData->ItemRates['rate'][$Item->item_id])?$VendorData->ItemRates['rate'][$Item->item_id]:0;
+														$quotation_id 	= isset($VendorData->ItemRates['quotation_id'][$Item->item_id])?$VendorData->ItemRates['quotation_id'][$Item->item_id]:0;
+														$item_flag 	= (isset($VendorData->ItemRates['item_flag'][$Item->item_id]) && ($VendorData->ItemRates['item_flag'][$Item->item_id])) ? $VendorData->ItemRates['item_flag'][$Item->item_id] : false;
+															echo "<input type='hidden'  id='vendorbranchid_".$key.$Vkey."'  name='item[".$Vkey."][vendor_branch_id]' id='vendo' value='".$VendorData->vendor_branch_id."' >";
+															echo "<input type='hidden'  id='vendorid_".$key.$Vkey."' name='vendor_id' value='".$VendorData->vendor_id."'>";
+															echo "<input type='hidden'  id='itemid_".$key.$Vkey."' name='item[".$Vkey."][item_id]' value='".$Item->item_id."'>";
+															echo "<input type='hidden'  id='rate_".$key.$Vkey."' name='item[".$Vkey."][rate]' value='".$ItemRate."'>";
+															echo "<input type='hidden'  id='qty_".$key.$Vkey."' name='item[".$Vkey."][qty]' value='".$Item->qty."'>";
+															if($item_flag == 1){
+																if(!empty($ItemRate)){
+																	echo "<td id='item_".$key."_".$Vkey."'><label><input type='checkbox' id='chkItem_".$key."_".$Vkey."' name='item[".$Vkey."][chk]' onchange='checkItem(this,".$key.", ".$Vkey.")'> &nbsp;".$ItemRate."</label></td>";
+																} else {
+																	echo "<td>&nbsp; NA</td>";
+																}
+															} else {
+																if(!empty($ItemRate)){
+																	echo "<td>&nbsp;".$ItemRate."</td>";
+																} else {
+																	echo "<td>&nbsp; NA</td>";
+																}
+															}
+															echo "<input type='hidden' id='quotationid_".$key.$Vkey."' name='quotation_id' value='".($quotation_id)."'>";
+													}
+													echo "</tr>";
+												}
+											?>
+										</tbody>
+										@endif
+									</table>
+								</div>
+							</fieldset>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="mb-1 text-center">
+									<button type="submit" class="btn btn-primary waves-effect waves-float waves-light" name="submit" value="submit">Generate PO</button>
+									<a type="button" href="{{ route('company.users.requsition.list') }}" class="btn btn-outline-danger btn-cancle waves-effect">Cancel</a>
+								</div>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- /section ends -->
+<!-- /modal starts -->
+<div class="modal fade" id="openViewModal" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
+	<div class="modal-dialog modal-xl">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="requisition_title"></h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /modal ends -->
+@endsection
+
+@include('admin::layouts.panels.formvalidation')
+
+@push('page-js')
+	<script src="{{ asset('assets/js/jquery.serializejson.js') }}"></script>
+	<script type="text/javascript">
+		var post_arr 		= [];
+		var vendor_id 		= 0;
+		var vendor_branch_id= 0;
+		var quotation_id 	= 0;
+		var item_id 		= 0;
+		var rate 			= 0;
+		var qty 			= 0;
+		var item_array 		= [];
+		var item_data 		= "";
+		var branch_id 		= 0;
+		var ven_count 		= $('#ven_count').val();
+		function checkItem(_this,key, vkey)
+		{
+			var td_data;
+			var lastVkeyIndex 	= ven_count-1;
+			var item 			= $(_this).attr('id');
+			var checked 		= $(_this).prop('checked');
+			// disabled other two item
+			for(i=0; i <= lastVkeyIndex; i++){
+				if(i !== vkey) {
+					if(checked) {
+						td_data = document.getElementById('item_'+key+'_'+i);
+						if(td_data) {
+							td_data.classList.add('unselectable');
+						}
+						
+						td_data = document.getElementById('chkItem_'+key+'_'+i);
+						if(td_data) {
+							td_data.disabled = true;
+						}
+					} else {
+						td_data = document.getElementById('item_'+key+'_'+i);
+						if(td_data) {
+							td_data.classList.remove('unselectable');
+						}
+
+						td_data = document.getElementById('chkItem_'+key+'_'+i);
+						if(td_data) {
+							td_data.disabled = false;
+						}
+					}
+				}
+			}
+		
+			branch_id 			= $('#branch_id').val();
+			var item1 			= item.split('_');
+			item_index1 		= item1[1];
+			item_index2 		= item1[2];
+			vendor_branch_id 	= $('#vendorbranchid_'+item_index1+item_index2).val();
+			vendor_id 			= $('#vendorid_'+item_index1+item_index2).val();
+			quotation_id 		= $('#quotationid_'+item_index1+item_index2).val();
+			item_id				= $('#itemid_'+item_index1+item_index2).val();
+			rate 				= $('#rate_'+item_index1+item_index2).val();
+			qty 				= $('#qty_'+item_index1+item_index2).val();
+			if(!(vendor_id in item_array)) {
+				item_array[vendor_id] = []
+				item_array[vendor_id]['items'] = []
+			} 
+			if(checked) {
+				item_array[vendor_id]['items'].push({"item_id":item_id,"rate":rate,"qty":qty});
+			} else {
+				item_array[vendor_id]['items'] = item_array[vendor_id]['items'].filter(a => a.item_id != item_id)
+			}
+			post_arr[vendor_id] = {	"vendor_id"			: vendor_id,
+									"vendor_branch_id"	: vendor_branch_id,
+									"quotation_id"		: quotation_id,
+									'branch_id'			: branch_id,
+									'item'				: item_array[vendor_id].items};
+			post_arr = post_arr.filter((a, i) => i != 0)
+			if(item_array[vendor_id].items.length <= 0) {
+				post_arr 		= [];
+			}
+		}
+		function modalForm(_this) {
+			var dataURL 		= $(_this).attr('data-url');
+			var dataServiceType = $(_this).attr('data-service-type');
+			var title 			= $(_this).attr('data-title');
+			$('#openViewModal').find('#requisition_title').html(title);
+			$("#openViewModal").find('.modal-body').html("");
+			$("#openViewModal").find('.modal-body').load(dataURL,function(){
+				$('#openViewModal').modal("show");
+			});			
+		}
+		$(document).ready(function() {
+			$('#poForm')[0].reset();
+			$("form#poForm").submit(function() {
+				if (post_arr.length === 0) {
+
+					//alert("please select one item");
+					Swal.fire({
+						title: "Error!",
+						text: "Please select at least one Item of Vendor",
+						icon: 'error',
+						showCancelButton: true,
+						confirmButtonText: 'Ok',
+						customClass: {
+							confirmButton: 'btn btn-primary',
+							cancelButton: 'btn btn-outline-danger ms-1'
+						},
+						buttonsStyling: false
+					}).then(function (result) {
+						if (result.value) {
+							
+						}
+					});
+					return false;
+				} else {
+					Swal.fire({
+						title: "Are you sure?",
+						text: "Are you sure?",
+						icon: 'warning',
+						showCancelButton: true,
+						confirmButtonText: 'Generate PO',
+						customClass: {
+							confirmButton: 'btn btn-primary',
+							cancelButton: 'btn btn-outline-danger ms-1'
+						},
+						buttonsStyling: false
+					}).then(function (result) {
+						if(result.isConfirmed) {
+							$.ajax({
+								type: "POST",
+								headers: {'X-CSRF-TOKEN': "{{ csrf_token() }}"},
+								url: "{{ route('company.po.create.quotation') }}",
+								dataType:'text',
+								data: {post_arr},
+								success: function(data) {
+									var result 		= $.parseJSON(data);
+									window.location	= result.data.url;
+								},
+								error: function (errorResponse) {
+									var result = $.parseJSON(errorResponse.responseText);
+									$('#alert').removeClass('d-none');
+									$('#alert').addClass('d-block');
+									$('#item_id_msg').html('');
+									$('#item_msg').html('');
+									i = 0;
+									$.each(result.msg, function( index, value ) {
+										$("#"+index+"_msg").html(value);
+										$("#"+index+"_msg").css("color","#ff0000");
+										i++;
+									});
+								}
+							});
+						}
+						
+					});
+					return false;
+				}				
+			});
+		});
+	</script>
+@endpush

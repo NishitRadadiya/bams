@@ -1,0 +1,1 @@
+<a title="Add/ view Query" data-toggle='tooltip' href="javascript:;" class="btn-edit" onclick="viewDetails(this)" data-url="{{ route('vendor.invoice.query-generate-view',['id'=>encode($row->id)]) }}" data-title="Invoice No. # {{$row->invoice_reference_no}}" data-id="{{encode($row['id'])}}"><i class="fa fa-question-circle" aria-hidden="true"></i></a>

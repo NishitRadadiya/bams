@@ -1,0 +1,48 @@
+[
+    {
+        "trngroupid" : 2,
+        "title" : "PO",
+        "route" : "javascript:void(0);",
+        "icon" : "circle",
+        "children" : [
+            {
+                "trngroupid" : 2,
+                "title" : "PO List",
+                "route" : "vendor/po",
+                "icon" : "PackageIcon",
+                "children" : [],
+                "haschild" : 0,
+                "class" : "",
+                "ddclass" : "",
+                "extralink" : false
+            }
+        ],
+        "ddclass" : "",
+        "extralink" : false,
+        "haschild" : 0,
+        "class" : ""
+    },
+    {
+        "trngroupid" : 3,
+        "title" : "Items",
+        "route" : "javascript:void(0);",
+        "icon" : "circle",
+        "children" : [
+            {
+                "trngroupid" : 2,
+                "title" : "Item List",
+                "route" : "vendor/items",
+                "icon" : "PackageIcon",
+                "children" : [],
+                "haschild" : 0,
+                "class" : "",
+                "ddclass" : "",
+                "extralink" : false
+            }
+        ],
+        "ddclass" : "",
+        "extralink" : false,
+        "haschild" : 0,
+        "class" : ""
+    }
+]

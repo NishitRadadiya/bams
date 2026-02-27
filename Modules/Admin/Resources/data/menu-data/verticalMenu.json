@@ -1,0 +1,31 @@
+{
+    "menu": [
+        {
+            "url": "admin/dashboard",
+            "name": "dashboard",
+            "icon": "home",
+            "slug": "home"
+        },
+        {
+            "name": "master",
+            "icon": "mail",
+            "slug": "",
+            "badge": "2",
+            "badgeClass": "badge rounded-pill badge-light-danger ms-auto me-1",
+            "submenu": [
+                {
+                    "url": "#",
+                    "name": "city",
+                    "icon": "circle",
+                    "slug": "collapsed-menu"
+                }
+            ]
+        },
+        {
+            "url": "admin/company",
+            "name": "companay",
+            "icon": "home",
+            "slug": "home"
+        }
+    ]
+}
